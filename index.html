@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的 CELPIP 词库</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <span class="nav-brand">📚 CELPIP 词库</span>
+    <div class="nav-links">
+      <button class="nav-btn active" data-view="home">今日复习</button>
+      <button class="nav-btn" data-view="manage">词库管理</button>
+      <button class="nav-btn" data-view="add">添加单词</button>
+    </div>
+  </nav>
+
+  <!-- VIEW: HOME -->
+  <div id="view-home" class="view active">
+    <div class="home-hero">
+      <h1 class="hero-title">今日学习</h1>
+      <p class="hero-sub">用间隔重复，让单词真正留在脑子里。</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">今日待复习</span>
+        <span class="stat-num" id="stat-due">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">总词数</span>
+        <span class="stat-num" id="stat-total">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">已掌握</span>
+        <span class="stat-num" id="stat-mastered">—</span>
+      </div>
+    </div>
+    <div class="home-actions">
+      <button class="btn btn-primary" id="btn-start">开始今日复习</button>
+      <p class="home-empty hidden" id="home-empty">🎉 今天的单词都复习完了！</p>
+    </div>
+  </div>
+
+  <!-- VIEW: STUDY -->
+  <div id="view-study" class="view hidden">
+    <div class="study-progress">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="progress-text" id="progress-text">0 / 0</span>
+    </div>
+
+    <!-- FRONT: word only -->
+    <div class="flashcard" id="card-front">
+      <div class="card-inner">
+        <span class="card-category" id="card-category">Category</span>
+        <h2 class="card-word" id="card-word">word</h2>
+        <p class="card-prompt">你能回忆起这个词的意思吗？</p>
+        <div class="card-actions">
+          <button class="btn btn-success" id="btn-know">✓ 认识</button>
+          <button class="btn btn-ghost" id="btn-unknown">✗ 不认识</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACK: full answer -->
+    <div class="flashcard hidden" id="card-back">
+      <div class="card-inner">
+        <span class="card-category" id="card-category-back">Category</span>
+        <h2 class="card-word" id="card-word-back">word</h2>
+        <div class="answer-block">
+          <div class="answer-row">
+            <span class="answer-label">中文</span>
+            <span class="answer-text" id="ans-cn">—</span>
+          </div>
+          <div class="answer-row">
+            <span class="answer-label">English</span>
+            <span class="answer-text" id="ans-en">—</span>
+          </div>
+          <div class="answer-row" id="ans-example-row">
+            <span class="answer-label">例句</span>
+            <span class="answer-text answer-example" id="ans-example">—</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-success" id="btn-correct">✓ 确认掌握</button>
+          <button class="btn btn-danger" id="btn-wrong">✗ 实际记错了</button>
+        </div>
+        <button class="btn btn-master" id="btn-master">🏆 完全会了，永不再显示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: MANAGE -->
+  <div id="view-manage" class="view hidden">
+    <div class="manage-header">
+      <h2 class="section-title">词库管理</h2>
+      <input class="search-input" id="search" placeholder="搜索单词..." />
+    </div>
+    <div class="word-list" id="word-list">
+      <p class="loading-text">加载中...</p>
+    </div>
+  </div>
+
+  <!-- VIEW: ADD -->
+  <div id="view-add" class="view hidden">
+    <h2 class="section-title">添加单词</h2>
+    <div class="add-form">
+      <div class="form-row">
+        <input class="form-input" id="f-word" placeholder="单词 / 短语 *" />
+        <button class="btn btn-ghost" id="btn-lookup">🔍 自动查词义</button>
+      </div>
+      <input class="form-input" id="f-category" placeholder="分类（例如：Daily Conversation）" />
+      <textarea class="form-input form-textarea" id="f-cn" placeholder="中文解释 *"></textarea>
+      <textarea class="form-input form-textarea" id="f-en" placeholder="English meaning"></textarea>
+      <textarea class="form-input form-textarea" id="f-example" placeholder="例句（可选）"></textarea>
+      <p class="lookup-status hidden" id="lookup-status"></p>
+      <button class="btn btn-primary" id="btn-save-word">保存到词库</button>
+    </div>
+  </div>
+
+  <!-- Scripts (order matters) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="srs.js"></script>
+  <script src="db.js"></script>
+  <script src="api.js"></script>
+  <script src="seed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
