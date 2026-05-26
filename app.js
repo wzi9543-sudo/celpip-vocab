@@ -49,6 +49,7 @@ document.getElementById('btn-start').addEventListener('click', async () => {
   if (due.length === 0) return;
   queue = due.map(w => w.id);
   sessionTotal = queue.length;
+  cardMode = 'recall';
   showView('study');
   await renderStudyCard();
 });
@@ -90,6 +91,13 @@ async function renderStudyCard() {
   document.getElementById('card-back').classList.add('hidden');
 }
 
+function setStudyBtnsDisabled(disabled) {
+  ['btn-know','btn-unknown','btn-correct','btn-wrong','btn-master'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+}
+
 // "I know it" → show answer for confirmation
 document.getElementById('btn-know').addEventListener('click', () => {
   cardMode = 'recall';
@@ -99,50 +107,70 @@ document.getElementById('btn-know').addEventListener('click', () => {
 
 // "I don't know" → penalize immediately, requeue, then show answer (read-only)
 document.getElementById('btn-unknown').addEventListener('click', async () => {
-  cardMode = 'already-wrong';
-  const id = queue[0];
-  const word = await dbGetWord(id);
-  if (word) await dbUpdateWord(id, processWrong(word));
-  // Remove from front, reinsert at position 3
-  queue.shift();
-  const pos = Math.min(3, queue.length);
-  queue.splice(pos, 0, id);
-  document.getElementById('card-front').classList.add('hidden');
-  document.getElementById('card-back').classList.remove('hidden');
+  setStudyBtnsDisabled(true);
+  try {
+    cardMode = 'already-wrong';
+    const id = queue[0];
+    const word = await dbGetWord(id);
+    if (word) await dbUpdateWord(id, processWrong(word));
+    // Remove from front, reinsert at position 3
+    queue.shift();
+    const pos = Math.min(3, queue.length);
+    queue.splice(pos, 0, id);
+    document.getElementById('card-front').classList.add('hidden');
+    document.getElementById('card-back').classList.remove('hidden');
+  } finally {
+    setStudyBtnsDisabled(false);
+  }
 });
 
 // "Confirmed correct" — only upgrades level if user clicked "I know it" first
 document.getElementById('btn-correct').addEventListener('click', async () => {
-  if (cardMode === 'recall') {
-    const id = queue[0];
-    const word = await dbGetWord(id);
-    if (word) await dbUpdateWord(id, processCorrect(word));
-    queue.shift();
+  setStudyBtnsDisabled(true);
+  try {
+    if (cardMode === 'recall') {
+      const id = queue[0];
+      const word = await dbGetWord(id);
+      if (word) await dbUpdateWord(id, processCorrect(word));
+      queue.shift();
+    }
+    // In already-wrong mode: word was already penalized + requeued; just advance view
+    await renderStudyCard();
+  } finally {
+    setStudyBtnsDisabled(false);
   }
-  // In already-wrong mode: word was already penalized + requeued; just advance view
-  await renderStudyCard();
 });
 
 // "Actually wrong" — penalizes and requeues (only in recall mode; already-wrong just advances)
 document.getElementById('btn-wrong').addEventListener('click', async () => {
-  if (cardMode === 'recall') {
-    const id = queue[0];
-    const word = await dbGetWord(id);
-    if (word) await dbUpdateWord(id, processWrong(word));
-    queue.shift();
-    const pos = Math.min(3, queue.length);
-    queue.splice(pos, 0, id);
+  setStudyBtnsDisabled(true);
+  try {
+    if (cardMode === 'recall') {
+      const id = queue[0];
+      const word = await dbGetWord(id);
+      if (word) await dbUpdateWord(id, processWrong(word));
+      queue.shift();
+      const pos = Math.min(3, queue.length);
+      queue.splice(pos, 0, id);
+    }
+    await renderStudyCard();
+  } finally {
+    setStudyBtnsDisabled(false);
   }
-  await renderStudyCard();
 });
 
 // "Mastered forever"
 document.getElementById('btn-master').addEventListener('click', async () => {
-  const id = queue[0];
-  await dbUpdateWord(id, { mastered: true, next_review: null });
-  queue = queue.filter(x => x !== id);
-  sessionTotal = Math.max(sessionTotal - 1, 0);
-  await renderStudyCard();
+  setStudyBtnsDisabled(true);
+  try {
+    const id = queue[0];
+    await dbUpdateWord(id, { mastered: true, next_review: null });
+    queue = queue.filter(x => x !== id);
+    sessionTotal = Math.max(sessionTotal - 1, 0);
+    await renderStudyCard();
+  } finally {
+    setStudyBtnsDisabled(false);
+  }
 });
 
 // ─── MANAGE ───────────────────────────────────────────────
@@ -168,7 +196,7 @@ function renderWordList(words) {
           ${w.lapses > 0 ? `<span class="badge badge-rose">记错 ${w.lapses} 次</span>` : ''}
         </div>
       </div>
-      <button class="word-item-del" onclick="deleteWord('${w.id}')">🗑</button>
+      <button class="word-item-del" data-id="${esc(String(w.id))}">🗑</button>
     </div>
   `).join('');
 }
@@ -180,11 +208,15 @@ document.getElementById('search').addEventListener('input', e => {
   ));
 });
 
-async function deleteWord(id) {
+document.getElementById('word-list').addEventListener('click', async e => {
+  const btn = e.target.closest('.word-item-del');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (!id) return;
   if (!confirm('确定删除这个词吗？')) return;
   await dbDeleteWord(id);
   await loadManage();
-}
+});
 
 // ─── ADD WORD ─────────────────────────────────────────────
 function resetAddForm() {

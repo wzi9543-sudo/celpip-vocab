@@ -40,6 +40,11 @@ async function dbAddWord(wordObj) {
   return data;
 }
 
+async function dbAddWords(wordObjs) {
+  const { error } = await db.from('words').insert(wordObjs);
+  if (error) throw error;
+}
+
 async function dbDeleteWord(id) {
   const { error } = await db.from('words').delete().eq('id', id);
   if (error) throw error;

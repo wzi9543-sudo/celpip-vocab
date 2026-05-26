@@ -33,8 +33,6 @@ async function seedIfEmpty() {
   if (count > 0) return;
   const t = today();
   const rows = SEED_WORDS.map(w => ({ ...w, next_review: t, level: 0, lapses: 0, mastered: false }));
-  for (const row of rows) {
-    await dbAddWord(row);
-  }
+  await dbAddWords(rows);
   console.log('Seeded 27 default words.');
 }
