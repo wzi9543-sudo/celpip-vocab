@@ -9,7 +9,8 @@ function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('view-' + name).classList.add('active');
-  document.querySelector(`[data-view="${name}"]`).classList.add('active');
+  const navBtn = document.querySelector(`[data-view="${name}"]`);
+  if (navBtn) navBtn.classList.add('active');
 
   if (name === 'home') loadHome();
   if (name === 'manage') loadManage();
