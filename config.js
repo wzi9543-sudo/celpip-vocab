@@ -1,2 +1,2 @@
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY-HERE';
+const SUPABASE_URL = 'https://gnuyttnxiagwnpugpftr.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdudXl0dG54aWFnd25wdWdwZnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NjMxMDEsImV4cCI6MjA5NTMzOTEwMX0.S3KRIm0qO8pV_CvpzDWCDAjuZC4_eTigN8_fDZScz68';
